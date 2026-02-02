@@ -6,5 +6,11 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './createMedicationDto';
+export * from './createScheduleDto';
+export * from './createScheduleDtoFrequency';
 export * from './loginDto';
 export * from './registerDto';
+export * from './updateMedicationDto';
+export * from './updateScheduleDto';
+export * from './updateScheduleDtoFrequency';
