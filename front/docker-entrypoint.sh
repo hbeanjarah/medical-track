@@ -7,7 +7,7 @@ until wget -q --spider http://back:8000/api/docs-json; do
 done
 
 # echo "Generating API types..."
-# pnpm api:generate
+pnpm api:generate
 
 echo "Starting frontend..."
 exec "$@"
