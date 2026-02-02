@@ -32,6 +32,10 @@ async function bootstrap() {
     .setTitle('Medical Tracking API')
     .setDescription('API for medication tracking and notifications')
     .setVersion('1.0')
+    .addTag('medications', 'Medication management endpoints')
+    .addTag('schedules', 'Schedule management endpoints')
+    .addTag('notifications', 'Notification endpoints')
+    .addTag('auth', 'Authentication endpoints')
     .addBearerAuth()
     .build();
 
