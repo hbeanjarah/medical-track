@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: medical_followup_db
+    container_name: medical_tracking_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -20,7 +20,7 @@ services:
     build:
       context: ./back
       dockerfile: Dockerfile
-    container_name: medical_followup_back
+    container_name: medical_tracking_back
     environment:
       PORT: 8000
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -43,7 +43,7 @@ services:
     build:
       context: ./nginx
       dockerfile: Dockerfile
-    container_name: medical_followup_nginx
+    container_name: medical_tracking_nginx
     ports:
       - "80:80"
     depends_on:
@@ -54,7 +54,7 @@ services:
     build:
       context: ./front
       dockerfile: Dockerfile
-    container_name: medical_followup_front
+    container_name: medical_tracking_front
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://medical.tracking.local}
     depends_on:
