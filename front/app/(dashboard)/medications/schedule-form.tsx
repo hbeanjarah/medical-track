@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/src/components/common/form";
+import { Select } from "@/src/components/common/form/select";
 import { Button } from "@/src/components/common/buttons";
 import { CreateScheduleDtoFrequency } from "@/src/api/model/createScheduleDtoFrequency";
 
@@ -21,18 +22,25 @@ type Props = {
   onCancel: () => void;
 };
 
-const frequencyOptions: { value: CreateScheduleDtoFrequency; label: string }[] = [
+const frequencyOptions = [
   { value: "DAILY", label: "1 fois par jour" },
   { value: "TWICE_DAILY", label: "2 fois par jour" },
   { value: "THREE_TIMES_DAILY", label: "3 fois par jour" },
 ];
 
-export function ScheduleForm({ medicationId, schedule, onSubmit, onCancel }: Props) {
+export function ScheduleForm({
+  medicationId,
+  schedule,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     frequency: schedule?.frequency || ("DAILY" as CreateScheduleDtoFrequency),
     time: schedule?.time || "08:00",
-    startDate: schedule?.startDate?.split("T")[0] || new Date().toISOString().split("T")[0],
+    startDate:
+      schedule?.startDate?.split("T")[0] ||
+      new Date().toISOString().split("T")[0],
     endDate: schedule?.endDate?.split("T")[0] || "",
   });
 
@@ -54,23 +62,18 @@ export function ScheduleForm({ medicationId, schedule, onSubmit, onCancel }: Pro
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="frequency" className="block text-sm font-medium text-gray-700 mb-1">
-          Fréquence
-        </label>
-        <select
-          id="frequency"
-          value={form.frequency}
-          onChange={(e) => setForm({ ...form, frequency: e.target.value as CreateScheduleDtoFrequency })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        >
-          {frequencyOptions.map(({ value, label }) => (
-            <option key={value} value={value} className="text-gray-900">
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="frequency"
+        label="Fréquence"
+        value={form.frequency}
+        onChange={(e) =>
+          setForm({
+            ...form,
+            frequency: e.target.value as CreateScheduleDtoFrequency,
+          })
+        }
+        options={frequencyOptions}
+      />
 
       <Input
         id="time"

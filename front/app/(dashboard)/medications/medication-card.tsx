@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Trash2, Plus, Clock, Calendar } from "lucide-react";
-import { Card, CardBody } from "@/src/components/common/cards";
 import { Modal } from "@/src/components/common/modals";
+import { Badge } from "@/src/components/common/feedback/badge";
 import { ScheduleForm } from "./schedule-form";
 import {
   useSchedulesControllerFindByMedication,
@@ -36,9 +36,18 @@ type Schedule = {
 
 type Props = {
   medication: Medication;
+  index: number;
   onEdit: () => void;
   onDelete: () => void;
 };
+
+const accentColors = [
+  "border-l-teal-500",
+  "border-l-violet-500",
+  "border-l-amber-500",
+  "border-l-rose-500",
+  "border-l-sky-500",
+];
 
 const frequencyLabels: Record<string, string> = {
   DAILY: "1x/jour",
@@ -46,23 +55,26 @@ const frequencyLabels: Record<string, string> = {
   THREE_TIMES_DAILY: "3x/jour",
 };
 
-export function MedicationCard({ medication, onEdit, onDelete }: Props) {
+export function MedicationCard({ medication, index, onEdit, onDelete }: Props) {
   const queryClient = useQueryClient();
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
 
-  const { data: schedulesData } = useSchedulesControllerFindByMedication(medication.id);
+  const { data: schedulesData } = useSchedulesControllerFindByMedication(
+    medication.id,
+  );
   const schedules = (schedulesData as unknown as Schedule[]) || [];
 
   const createSchedule = useSchedulesControllerCreate();
   const updateSchedule = useSchedulesControllerUpdate();
   const deleteSchedule = useSchedulesControllerRemove();
 
+  const accent = accentColors[index % accentColors.length];
+
   const invalidateSchedules = () => {
     queryClient.invalidateQueries({
       queryKey: getSchedulesControllerFindByMedicationQueryKey(medication.id),
     });
-    // Also invalidate dashboard's today schedules
     queryClient.invalidateQueries({
       queryKey: getTodaySchedulesQueryKey(),
     });
@@ -85,9 +97,11 @@ export function MedicationCard({ medication, onEdit, onDelete }: Props) {
 
   const handleScheduleSubmit = async (data: Omit<Schedule, "id">) => {
     if (editingSchedule) {
-      // Don't send medicationId when updating
       const { medicationId, ...updateData } = data;
-      await updateSchedule.mutateAsync({ id: editingSchedule.id, data: updateData });
+      await updateSchedule.mutateAsync({
+        id: editingSchedule.id,
+        data: updateData,
+      });
     } else {
       await createSchedule.mutateAsync({ data });
     }
@@ -103,26 +117,33 @@ export function MedicationCard({ medication, onEdit, onDelete }: Props) {
 
   return (
     <>
-      <Card>
-        <CardBody>
+      <div
+        className={`bg-white rounded-xl shadow-sm border border-slate-200/60 border-l-4 ${accent} hover:shadow-md transition-shadow duration-200`}
+      >
+        <div className="p-6">
+          {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="font-medium text-gray-900">{medication.name}</h3>
-              <p className="text-sm text-gray-500 mt-1">
-                {medication.dosage} {medication.unit}
-              </p>
+              <h3 className="text-lg font-semibold text-slate-900">
+                {medication.name}
+              </h3>
+              <div className="flex items-center gap-2 mt-1">
+                <Badge variant="info">
+                  {medication.dosage} {medication.unit}
+                </Badge>
+              </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity sm:opacity-100">
               <button
                 onClick={onEdit}
-                className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                className="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                 title="Modifier"
               >
                 <Pencil className="w-4 h-4" />
               </button>
               <button
                 onClick={onDelete}
-                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                 title="Supprimer"
               >
                 <Trash2 className="w-4 h-4" />
@@ -131,24 +152,29 @@ export function MedicationCard({ medication, onEdit, onDelete }: Props) {
           </div>
 
           {medication.description && (
-            <p className="text-sm text-gray-600 mt-3">{medication.description}</p>
+            <p className="text-sm text-slate-600 mt-3">
+              {medication.description}
+            </p>
           )}
 
           {medication.instructions && (
-            <p className="text-sm text-gray-500 mt-2 italic">
+            <p className="text-sm text-slate-500 mt-2 italic">
               {medication.instructions}
             </p>
           )}
 
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          {/* Schedules */}
+          <div className="mt-5 pt-5 border-t border-slate-100">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-gray-400" />
-                <span className="text-sm font-medium text-gray-700">Rappels</span>
+                <Calendar className="w-4 h-4 text-slate-400" />
+                <span className="text-sm font-medium text-slate-700">
+                  Rappels
+                </span>
               </div>
               <button
                 onClick={openAddSchedule}
-                className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-50 px-2 py-1 rounded-lg transition-colors"
+                className="flex items-center gap-1 text-sm text-teal-600 hover:text-teal-700 hover:bg-teal-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Ajouter
@@ -156,33 +182,37 @@ export function MedicationCard({ medication, onEdit, onDelete }: Props) {
             </div>
 
             {schedules.length === 0 ? (
-              <p className="text-sm text-gray-400 italic">Aucun rappel configuré</p>
+              <p className="text-sm text-slate-400 italic">
+                Aucun rappel configuré
+              </p>
             ) : (
               <div className="space-y-2">
                 {schedules.map((schedule) => (
                   <div
                     key={schedule.id}
-                    className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-lg"
+                    className="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl group"
                   >
-                    <div className="flex items-center gap-2 text-sm">
-                      <Clock className="w-4 h-4 text-blue-500" />
-                      <span className="font-medium text-gray-700">{schedule.time}</span>
-                      <span className="text-gray-400">•</span>
-                      <span className="text-gray-500">
-                        {frequencyLabels[schedule.frequency] || schedule.frequency}
+                    <div className="flex items-center gap-2.5 text-sm">
+                      <Clock className="w-4 h-4 text-teal-500" />
+                      <span className="font-medium text-slate-700">
+                        {schedule.time}
                       </span>
+                      <Badge variant="neutral">
+                        {frequencyLabels[schedule.frequency] ||
+                          schedule.frequency}
+                      </Badge>
                     </div>
                     <div className="flex gap-1">
                       <button
                         onClick={() => openEditSchedule(schedule)}
-                        className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                         title="Modifier"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteSchedule(schedule.id)}
-                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         title="Supprimer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -193,8 +223,8 @@ export function MedicationCard({ medication, onEdit, onDelete }: Props) {
               </div>
             )}
           </div>
-        </CardBody>
-      </Card>
+        </div>
+      </div>
 
       <Modal
         open={scheduleModalOpen}
