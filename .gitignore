@@ -1,16 +1,10 @@
-# Environment files
+/front/node_modules
+/back/node_modules
+/back/src/generated/*
+/dist
+/build
+
+/front/src/api/*
+
 .env
-.env.local
-.env.*.local
-
-# Dependencies
-node_modules/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-
-
+.env.*

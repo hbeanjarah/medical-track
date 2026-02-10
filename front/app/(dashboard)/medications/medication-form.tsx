@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/src/components/common/form";
+import { Textarea } from "@/src/components/common/form/textarea";
 import { Button } from "@/src/components/common/buttons";
 
 type Medication = {
@@ -39,8 +40,13 @@ export function MedicationForm({ medication, onSubmit, onCancel }: Props) {
     }
   };
 
-  const update =
+  const updateInput =
     (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setForm({ ...form, [field]: e.target.value });
+    };
+
+  const updateTextarea =
+    (field: string) => (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setForm({ ...form, [field]: e.target.value });
     };
 
@@ -50,15 +56,16 @@ export function MedicationForm({ medication, onSubmit, onCancel }: Props) {
         id="name"
         label="Nom du médicament"
         value={form.name}
-        onChange={update("name")}
+        onChange={updateInput("name")}
         required
       />
 
-      <Input
+      <Textarea
         id="description"
         label="Description"
         value={form.description}
-        onChange={update("description")}
+        onChange={updateTextarea("description")}
+        placeholder="Description du médicament (optionnel)"
       />
 
       <div className="grid grid-cols-2 gap-4">
@@ -66,30 +73,30 @@ export function MedicationForm({ medication, onSubmit, onCancel }: Props) {
           id="dosage"
           label="Dosage"
           value={form.dosage}
-          onChange={update("dosage")}
-          placeholder="e.g. 500"
+          onChange={updateInput("dosage")}
+          placeholder="ex: 500"
           required
         />
         <Input
           id="unit"
           label="Unité"
           value={form.unit}
-          onChange={update("unit")}
-          placeholder="e.g. mg"
+          onChange={updateInput("unit")}
+          placeholder="ex: mg"
         />
       </div>
 
-      <Input
+      <Textarea
         id="instructions"
-        label="Instruction"
+        label="Instructions"
         value={form.instructions}
-        onChange={update("instructions")}
-        placeholder="e.g. Take with food"
+        onChange={updateTextarea("instructions")}
+        placeholder="ex: Prendre avec de la nourriture"
       />
 
       <div className="flex gap-3 pt-2">
         <Button type="submit" loading={loading} className="flex-1">
-          {medication ? "Mettre à jour" : "Ajouter"} Medication
+          {medication ? "Mettre à jour" : "Ajouter"}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
           Annuler

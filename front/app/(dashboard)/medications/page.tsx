@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Pill, Loader2, Clock, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, Pill, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/src/components/common/buttons";
 import { Modal } from "@/src/components/common/modals";
+import { SkeletonCard } from "@/src/components/common/feedback/skeleton";
+import { EmptyState } from "@/src/components/common/data-display/empty-state";
+import { useToast } from "@/src/components/common/feedback/toast";
 import { MedicationCard } from "./medication-card";
 import { MedicationForm } from "./medication-form";
 import { ScheduleForm } from "./schedule-form";
@@ -42,6 +46,7 @@ type Schedule = {
 
 export default function MedicationsPage() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Medication | null>(null);
   const [schedulePromptOpen, setSchedulePromptOpen] = useState(false);
@@ -65,7 +70,6 @@ export default function MedicationsPage() {
     queryClient.invalidateQueries({
       queryKey: getSchedulesControllerFindByMedicationQueryKey(medicationId),
     });
-    // Also invalidate dashboard's today schedules
     queryClient.invalidateQueries({
       queryKey: getTodaySchedulesQueryKey(),
     });
@@ -91,12 +95,13 @@ export default function MedicationsPage() {
       await updateMutation.mutateAsync({ id: editing.id, data: formData });
       invalidate();
       closeModal();
+      toast("Médicament mis à jour avec succès.", "success");
     } else {
       const result = await createMutation.mutateAsync({ data: formData });
       const createdMed = result as unknown as Medication;
       invalidate();
       closeModal();
-      // Show schedule prompt after creating
+      toast("Médicament ajouté avec succès !", "success");
       setNewMedication(createdMed);
       setSchedulePromptOpen(true);
     }
@@ -109,6 +114,7 @@ export default function MedicationsPage() {
     }
     setSchedulePromptOpen(false);
     setNewMedication(null);
+    toast("Rappel configuré avec succès.", "success");
   };
 
   const skipSchedule = () => {
@@ -117,23 +123,32 @@ export default function MedicationsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer ce médicament?")) return;
+    if (!confirm("Supprimer ce médicament ?")) return;
     await deleteMutation.mutateAsync({ id });
     invalidate();
+    toast("Médicament supprimé.", "info");
   };
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+      <div className="animate-fade-in">
+        <div className="flex items-center justify-between mb-6">
+          <div className="h-8 w-40 bg-slate-200 rounded-lg animate-pulse" />
+          <div className="h-10 w-48 bg-slate-200 rounded-lg animate-pulse" />
+        </div>
+        <div className="grid gap-6">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Médicaments</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Médicaments</h1>
         <Button onClick={openCreate}>
           <Plus className="w-4 h-4 mr-2" />
           Ajouter un médicament
@@ -141,26 +156,44 @@ export default function MedicationsPage() {
       </div>
 
       {medications.length === 0 ? (
-        <div className="text-center py-12">
-          <Pill className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">
-            Aucun médicament pour le moment.
-          </p>
-          <p className="text-gray-400 text-sm mt-1">
-            Ajoutez votre premier médicament pour commencer.
-          </p>
-        </div>
+        <EmptyState
+          icon={Pill}
+          title="Aucun médicament"
+          description="Ajoutez votre premier médicament pour commencer le suivi de vos traitements."
+          action={
+            <Button onClick={openCreate}>
+              <Plus className="w-4 h-4 mr-2" />
+              Ajouter un médicament
+            </Button>
+          }
+        />
       ) : (
-        <div className="grid gap-4">
-          {medications.map((med) => (
-            <MedicationCard
+        <motion.div
+          className="grid gap-6"
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.06 } },
+          }}
+        >
+          {medications.map((med, index) => (
+            <motion.div
               key={med.id}
-              medication={med}
-              onEdit={() => openEdit(med)}
-              onDelete={() => handleDelete(med.id)}
-            />
+              variants={{
+                hidden: { opacity: 0, y: 16 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.3 } },
+              }}
+            >
+              <MedicationCard
+                medication={med}
+                index={index}
+                onEdit={() => openEdit(med)}
+                onDelete={() => handleDelete(med.id)}
+              />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       <Modal
@@ -181,28 +214,29 @@ export default function MedicationsPage() {
         title="Configurer un rappel"
       >
         <div className="space-y-4">
-          <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
-            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-              <Pill className="w-5 h-5 text-green-600" />
+          <div className="flex items-center gap-3 p-4 bg-emerald-50 rounded-xl">
+            <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+              <Pill className="w-5 h-5 text-emerald-600" />
             </div>
             <div>
-              <p className="font-medium text-green-900">
+              <p className="font-medium text-emerald-900">
                 {newMedication?.name} ajouté !
               </p>
-              <p className="text-sm text-green-700">
+              <p className="text-sm text-emerald-700">
                 {newMedication?.dosage} {newMedication?.unit}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg">
-            <Clock className="w-5 h-5 text-blue-600 mt-0.5" />
+          <div className="flex items-start gap-3 p-4 bg-teal-50 rounded-xl">
+            <Clock className="w-5 h-5 text-teal-600 mt-0.5" />
             <div>
-              <p className="font-medium text-blue-900">
+              <p className="font-medium text-teal-900">
                 Ajouter un rappel maintenant ?
               </p>
-              <p className="text-sm text-blue-700">
-                Configurez quand prendre ce médicament pour recevoir des notifications.
+              <p className="text-sm text-teal-700">
+                Configurez quand prendre ce médicament pour recevoir des
+                notifications.
               </p>
             </div>
           </div>
@@ -217,7 +251,7 @@ export default function MedicationsPage() {
 
           <button
             onClick={skipSchedule}
-            className="w-full text-center text-sm text-gray-500 hover:text-gray-700 py-2"
+            className="w-full text-center text-sm text-slate-500 hover:text-slate-700 py-2 cursor-pointer transition-colors"
           >
             Passer cette étape <ArrowRight className="w-4 h-4 inline ml-1" />
           </button>

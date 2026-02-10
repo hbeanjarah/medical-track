@@ -8,7 +8,7 @@ interface Props {
 export function Card({ children, className = "" }: Props) {
   return (
     <div
-      className={`bg-white rounded-xl shadow-sm border border-gray-100 ${className}`}
+      className={`bg-white rounded-xl shadow-sm border border-slate-200/60 hover:shadow-md transition-shadow duration-200 ${className}`}
     >
       {children}
     </div>
@@ -17,7 +17,7 @@ export function Card({ children, className = "" }: Props) {
 
 export function CardHeader({ children, className = "" }: Props) {
   return (
-    <div className={`p-6 border-b border-gray-100 ${className}`}>
+    <div className={`p-6 border-b border-slate-200/60 ${className}`}>
       {children}
     </div>
   );

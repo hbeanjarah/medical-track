@@ -6,26 +6,36 @@ import { Loader2 } from "lucide-react";
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   loading?: boolean;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "ghost";
+  size?: "sm" | "md" | "lg";
 }
 
 const variants = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-400",
-  secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 disabled:bg-gray-50",
-  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-400",
+  primary: "bg-teal-600 text-white hover:bg-teal-700 disabled:bg-teal-400",
+  secondary:
+    "bg-slate-100 text-slate-900 hover:bg-slate-200 disabled:bg-slate-50",
+  danger: "bg-rose-500 text-white hover:bg-rose-600 disabled:bg-rose-400",
+  ghost: "text-slate-600 hover:bg-slate-100 disabled:text-slate-300",
+};
+
+const sizes = {
+  sm: "py-1.5 px-3 text-sm rounded-lg",
+  md: "py-2.5 px-4 rounded-lg",
+  lg: "py-3 px-6 text-lg rounded-xl",
 };
 
 export function Button({
   children,
   loading,
   variant = "primary",
+  size = "md",
   disabled,
   className = "",
   ...props
 }: Props) {
   return (
     <button
-      className={`inline-flex items-center justify-center py-2.5 px-4 rounded-lg font-medium transition-colors ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center font-medium transition-all duration-200 cursor-pointer ${variants[variant]} ${sizes[size]} ${className}`}
       disabled={disabled || loading}
       {...props}
     >
