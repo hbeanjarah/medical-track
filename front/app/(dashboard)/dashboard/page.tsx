@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Pill, CheckCircle2, Clock, Plus, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/src/hooks/use-auth";
@@ -20,7 +21,6 @@ import { Timeline } from "@/src/components/common/data-display/timeline";
 import { Badge } from "@/src/components/common/feedback/badge";
 import { SkeletonCard } from "@/src/components/common/feedback/skeleton";
 import { useToast } from "@/src/components/common/feedback/toast";
-import { Button } from "@/src/components/common/buttons";
 import { Card, CardBody } from "@/src/components/common/cards";
 
 function formatTime(dateStr: string) {
@@ -163,29 +163,63 @@ export default function DashboardPage() {
       </div>
 
       {/* Adherence Ring + Stats Row */}
-      <div className="flex flex-col sm:flex-row items-center gap-6">
+      <motion.div
+        className="flex flex-col sm:flex-row items-center gap-6"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
         <ProgressRing percentage={adherencePercentage} size={130} />
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
-          <StatCard
-            icon={Pill}
-            label="Médicaments"
-            value={medications.length}
-            color="teal"
-          />
-          <StatCard
-            icon={CheckCircle2}
-            label="Pris aujourd'hui"
-            value={takenCount}
-            color="emerald"
-          />
-          <StatCard
-            icon={Clock}
-            label="Restants"
-            value={remaining}
-            color={remaining > 0 ? "amber" : "teal"}
-          />
-        </div>
-      </div>
+        <motion.div
+          className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full"
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
+          }}
+        >
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 12 },
+              show: { opacity: 1, y: 0 },
+            }}
+          >
+            <StatCard
+              icon={Pill}
+              label="Médicaments"
+              value={medications.length}
+              color="teal"
+            />
+          </motion.div>
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 12 },
+              show: { opacity: 1, y: 0 },
+            }}
+          >
+            <StatCard
+              icon={CheckCircle2}
+              label="Pris aujourd'hui"
+              value={takenCount}
+              color="emerald"
+            />
+          </motion.div>
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 12 },
+              show: { opacity: 1, y: 0 },
+            }}
+          >
+            <StatCard
+              icon={Clock}
+              label="Restants"
+              value={remaining}
+              color={remaining > 0 ? "amber" : "teal"}
+            />
+          </motion.div>
+        </motion.div>
+      </motion.div>
 
       {/* Today's Timeline */}
       <div>
@@ -232,48 +266,72 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Link href="/medications">
-          <Card className="group cursor-pointer">
-            <CardBody className="!p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center">
-                    <Plus className="w-5 h-5 text-teal-600" />
+      <motion.div
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+        initial="hidden"
+        animate="show"
+        variants={{
+          hidden: {},
+          show: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } },
+        }}
+      >
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 12 },
+            show: { opacity: 1, y: 0 },
+          }}
+        >
+          <Link href="/medications">
+            <Card className="group cursor-pointer">
+              <CardBody className="!p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center">
+                      <Plus className="w-5 h-5 text-teal-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-slate-900">
+                        Ajouter un médicament
+                      </p>
+                      <p className="text-sm text-slate-500">
+                        Nouveau traitement
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-slate-900">
-                      Ajouter un médicament
-                    </p>
-                    <p className="text-sm text-slate-500">Nouveau traitement</p>
-                  </div>
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
                 </div>
-                <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
-              </div>
-            </CardBody>
-          </Card>
-        </Link>
-        <Link href="/medications">
-          <Card className="group cursor-pointer">
-            <CardBody className="!p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
-                    <Pill className="w-5 h-5 text-emerald-600" />
+              </CardBody>
+            </Card>
+          </Link>
+        </motion.div>
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, y: 12 },
+            show: { opacity: 1, y: 0 },
+          }}
+        >
+          <Link href="/medications">
+            <Card className="group cursor-pointer">
+              <CardBody className="!p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                      <Pill className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-slate-900">
+                        Mes médicaments
+                      </p>
+                      <p className="text-sm text-slate-500">Voir et gérer</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-slate-900">
-                      Mes médicaments
-                    </p>
-                    <p className="text-sm text-slate-500">Voir et gérer</p>
-                  </div>
+                  <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-colors" />
                 </div>
-                <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-colors" />
-              </div>
-            </CardBody>
-          </Card>
-        </Link>
-      </div>
+              </CardBody>
+            </Card>
+          </Link>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

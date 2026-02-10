@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Plus, Pill, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/src/components/common/buttons";
 import { Modal } from "@/src/components/common/modals";
@@ -167,12 +168,22 @@ export default function MedicationsPage() {
           }
         />
       ) : (
-        <div className="grid gap-6">
+        <motion.div
+          className="grid gap-6"
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.06 } },
+          }}
+        >
           {medications.map((med, index) => (
-            <div
+            <motion.div
               key={med.id}
-              className="animate-slide-up"
-              style={{ animationDelay: `${index * 50}ms` }}
+              variants={{
+                hidden: { opacity: 0, y: 16 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.3 } },
+              }}
             >
               <MedicationCard
                 medication={med}
@@ -180,9 +191,9 @@ export default function MedicationsPage() {
                 onEdit={() => openEdit(med)}
                 onDelete={() => handleDelete(med.id)}
               />
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       <Modal
