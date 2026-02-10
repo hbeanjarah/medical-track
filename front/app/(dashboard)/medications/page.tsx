@@ -24,6 +24,7 @@ import {
   getSchedulesControllerFindByMedicationQueryKey,
 } from "@/src/api/endpoints/schedules/schedules";
 import { getTodaySchedulesQueryKey } from "@/src/api/hooks/use-today-schedules";
+import { getTodayNotificationsQueryKey } from "@/src/hooks/use-today-notifications";
 import type { CreateScheduleDtoFrequency } from "@/src/api/model/createScheduleDtoFrequency";
 
 type Medication = {
@@ -72,6 +73,9 @@ export default function MedicationsPage() {
     });
     queryClient.invalidateQueries({
       queryKey: getTodaySchedulesQueryKey(),
+    });
+    queryClient.invalidateQueries({
+      queryKey: getTodayNotificationsQueryKey(),
     });
   };
 

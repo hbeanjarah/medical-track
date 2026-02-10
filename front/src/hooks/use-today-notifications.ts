@@ -10,8 +10,7 @@ export type Notification = {
   id: string;
   scheduledFor: string;
   status: "PENDING" | "SENT" | "FAILED" | "ACKNOWLEDGED";
-  takenAt?: string | null;
-  skippedAt?: string | null;
+  acknowledgedAt?: string | null;
   schedule: {
     id: string;
     frequency: string;
@@ -23,12 +22,24 @@ export type Notification = {
       unit?: string;
     };
   };
+  /** Derived: true when status is ACKNOWLEDGED */
+  takenAt?: string | null;
+  /** Derived: true when status is SENT (used as "skipped") */
+  skippedAt?: string | null;
 };
 
 export function useTodayNotifications() {
   const { data, isLoading, error } = useNotificationsControllerFindToday();
 
-  const notifications = (data as unknown as Notification[]) || [];
+  const rawNotifications = (data as unknown as Notification[]) || [];
+
+  // Derive takenAt/skippedAt from backend fields
+  const notifications = rawNotifications.map((n) => ({
+    ...n,
+    takenAt:
+      n.status === "ACKNOWLEDGED" ? (n.acknowledgedAt ?? n.scheduledFor) : null,
+    skippedAt: n.status === "SENT" ? n.scheduledFor : null,
+  }));
 
   const derived = useMemo(() => {
     const now = new Date();

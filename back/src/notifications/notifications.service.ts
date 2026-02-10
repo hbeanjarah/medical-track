@@ -34,34 +34,40 @@ export class NotificationsService {
     for (const schedule of schedules) {
       const [hours, minutes] = schedule.time.split(':').map(Number);
 
-      const notificationTime = new Date();
-      notificationTime.setHours(hours, minutes, 0, 0);
+      // Always generate today's notification (even if time has passed — shows as missed)
+      const todayTime = new Date();
+      todayTime.setHours(hours, minutes, 0, 0);
 
-      if (notificationTime < now) {
-        notificationTime.setDate(notificationTime.getDate() + 1);
+      const timesToCreate = [todayTime];
+
+      // If today's time has passed, also pre-generate for tomorrow
+      if (todayTime < now) {
+        const tomorrowTime = new Date(todayTime);
+        tomorrowTime.setDate(tomorrowTime.getDate() + 1);
+        if (tomorrowTime <= tomorrow) {
+          timesToCreate.push(tomorrowTime);
+        }
       }
 
-      if (notificationTime > tomorrow) {
-        continue;
-      }
-
-      const existing = await this.prisma.notification.findFirst({
-        where: {
-          scheduleId: schedule.id,
-          scheduledFor: notificationTime,
-        },
-      });
-
-      if (!existing) {
-        await this.prisma.notification.create({
-          data: {
+      for (const notificationTime of timesToCreate) {
+        const existing = await this.prisma.notification.findFirst({
+          where: {
             scheduleId: schedule.id,
-            userId: schedule.medication.userId,
             scheduledFor: notificationTime,
-            status: NotificationStatus.PENDING,
           },
         });
-        created++;
+
+        if (!existing) {
+          await this.prisma.notification.create({
+            data: {
+              scheduleId: schedule.id,
+              userId: schedule.medication.userId,
+              scheduledFor: notificationTime,
+              status: NotificationStatus.PENDING,
+            },
+          });
+          created++;
+        }
       }
     }
 
